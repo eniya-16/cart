@@ -1,0 +1,75 @@
+<!doctype html>
+<html>
+<head>
+  <title>Select Your Preferences</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { 
+      font-family: Arial, sans-serif; 
+      margin: 0; 
+      height: 100vh;
+      background: url("{{ url_for('static', filename='images/bg_card.jpg') }}") no-repeat center center fixed; 
+      background-size: cover;
+      display: flex; 
+      justify-content: center; 
+      align-items: center; 
+    }
+
+    /* Overlay for readability */
+    body::before {
+      content: "";
+      position: fixed;
+      top:0; left:0; right:0; bottom:0;
+      background: rgba(0,0,0,0.4); /* dark overlay */
+      z-index: 0;
+    }
+
+    .box { 
+      position: relative; /* above overlay */
+      z-index: 1;
+      background: rgba(255,255,255,0.9); 
+      padding: 30px; 
+      border-radius: 12px; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3); 
+      width: 350px; 
+      text-align: center; 
+    }
+
+    h2 { color: #4b0082; margin-bottom: 20px; }
+    .category { 
+      display: block; 
+      margin: 10px 0; 
+      font-weight: bold; 
+      cursor: pointer;
+    }
+    input[type=checkbox] { margin-right: 10px; }
+    button { 
+      background: #9b59b6; 
+      color: white; 
+      border: none; 
+      padding: 12px 20px; 
+      border-radius: 8px; 
+      font-weight: bold; 
+      cursor: pointer; 
+      margin-top: 15px; 
+      width: 100%;
+    }
+    button:hover { background: #8e44ad; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <h2>Select Your Preferred Categories</h2>
+    <form method="post">
+      {% for c in categories %}
+        <label class="category">
+          <input type="checkbox" name="category" value="{{ c }}"
+            {% if c in selected %}checked{% endif %}>
+          {{ c }}
+        </label>
+      {% endfor %}
+      <button type="submit">Save Preferences</button>
+    </form>
+  </div>
+</body>
+</html>

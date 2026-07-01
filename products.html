@@ -1,0 +1,97 @@
+<!doctype html>
+<html>
+<head>
+<title>Products</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { font-family: Arial, sans-serif; background:#f3f0ff; margin:0; padding:0; }
+.container { max-width:1200px; margin:auto; padding:20px; }
+
+.header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:20px; }
+.header h2 { color:#4b0082; margin:0; }
+.nav { display:flex; gap:15px; align-items:center; }
+.nav a { text-decoration:none; color:#6a0dad; font-weight:bold; }
+.nav a:hover { text-decoration:underline; }
+
+.grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:20px; }
+
+.card {
+    background: url("{{ url_for('static', filename='images/bg_card.jpg') }}") no-repeat center center;
+    background-size: cover;
+    padding: 15px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+.card::before {
+    content: "";
+    position: absolute;
+    top:0; left:0; right:0; bottom:0;
+    background: rgba(0,0,0,0.4);
+    border-radius:12px;
+    z-index:0;
+}
+.card > * { position: relative; z-index:1; }
+.card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+
+.card img { width:150px; height:150px; object-fit:cover; border-radius:8px; margin-bottom:10px; }
+.card h3 { margin:0 0 10px 0; color:white; text-align:center; }
+.price { font-weight:bold; color:white; margin-bottom:10px; text-align:center; }
+
+.actions { display:flex; align-items:center; justify-content:center; gap:10px; margin-bottom:10px; }
+.qty { font-weight:bold; color:white; }
+.btn { padding:8px 12px; text-decoration:none; border-radius:6px; font-weight:bold; color:white; transition: all 0.3s ease; }
+.add { background:#9b59b6; }
+.add:hover { background:#8e44ad; }
+.remove { background:#c0392b; }
+.remove:hover { background:#a93226; }
+
+.cart-info { font-size:14px; color:white; text-align:center; }
+
+@media(max-width:600px){
+  .header { flex-direction:column; align-items:flex-start; gap:10px; }
+  .nav { flex-wrap:wrap; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h2>Welcome, {{ session['user'] }}</h2>
+    <div class="nav">
+      <a href="{{ url_for('view_cart') }}">🛒 Cart ({{ cart|length }})</a>
+      <a href="{{ url_for('preferences') }}">⚙️ Change Preferences</a>
+      <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+  </div>
+
+  <div class="grid">
+    {% for p in products %}
+    <div class="card">
+      <img src="{{ url_for('static', filename=p.image) }}" alt="{{ p.name }}">
+      <h3>{{ p.name }}</h3>
+      <p class="price">₹ {{ p.price }}</p>
+      <div class="actions">
+        <a class="btn add" href="{{ url_for('add_to_cart', product_id=p.id) }}">+</a>
+        <span class="qty">{{ cart.get(p.id|string, 0) }}</span>
+        <a class="btn remove" href="{{ url_for('remove_from_cart', product_id=p.id) }}">-</a>
+      </div>
+      <div class="cart-info">
+        {% if cart.get(p.id|string, 0) > 0 %}
+          In cart: {{ cart.get(p.id|string, 0) }}
+        {% else %}
+          Not in cart
+        {% endif %}
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+</body>
+</html>

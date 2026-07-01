@@ -1,0 +1,90 @@
+<!doctype html>
+<html>
+<head>
+  <title>Your Cart</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: Arial, sans-serif; background:#f3f0ff; margin:0; padding:0; }
+    .container { max-width:1200px; margin:auto; padding:20px; }
+
+    /* Header */
+    .header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; margin-bottom:20px; }
+    .header h2 { color:#4b0082; margin:0; }
+    .nav a { margin-left:15px; text-decoration:none; color:#6a0dad; font-weight:bold; }
+    .nav a:hover { text-decoration:underline; }
+
+    /* Cart Grid */
+    .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap:20px; }
+
+    .card {
+        background: url("{{ url_for('static', filename='images/bg_card.jpg') }}") no-repeat center center;
+        background-size: cover;
+        padding: 15px;
+        border-radius: 12px;
+        box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+        position: relative;
+        color: white;
+        overflow: hidden;
+    }
+
+    /* Overlay for readability */
+    .card::before {
+        content: "";
+        position: absolute;
+        top:0; left:0; right:0; bottom:0;
+        background: rgba(0,0,0,0.4);
+        border-radius:12px;
+        z-index:0;
+    }
+
+    .card > * { position: relative; z-index:1; }
+
+    .card img { width:150px; height:150px; object-fit:cover; border-radius:8px; margin-bottom:15px; }
+    .card h3 { margin:0 0 10px 0; color:white; text-align:center; }
+    .price, .subtotal { font-weight:bold; color:white; margin-bottom:10px; text-align:center; }
+
+    .cart-info { margin-top:10px; font-size:14px; color:white; text-align:center; }
+
+    /* Total */
+    .total { text-align:right; font-size:20px; font-weight:bold; margin-top:20px; color:#4b0082; }
+
+    a.back { display:inline-block; margin-bottom:15px; text-decoration:none; color:#6a0dad; font-weight:bold; }
+    a.back:hover { text-decoration:underline; }
+
+    @media(max-width:600px){
+      .header { flex-direction:column; align-items:flex-start; }
+      .nav { margin-top:10px; }
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <h2>Your Cart</h2>
+    <div class="nav">
+      <a href="{{ url_for('products') }}">⬅ Back to Products</a>
+      <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+  </div>
+
+  {% if items %}
+    <div class="grid">
+      {% for i in items %}
+        <div class="card">
+          <img src="{{ url_for('static', filename=i.image) }}" alt="{{ i.name }}">
+          <h3>{{ i.name }}</h3>
+          <p class="price">₹ {{ i.price }}</p>
+          <p class="subtotal">Subtotal: ₹ {{ i.subtotal }}</p>
+          <div class="cart-info">Quantity: {{ i.qty }}</div>
+        </div>
+      {% endfor %}
+    </div>
+    <div class="total">Total: ₹ {{ total }}</div>
+  {% else %}
+    <p>Your cart is empty 🛒</p>
+    <a class="back" href="{{ url_for('products') }}">⬅ Back to Products</a>
+  {% endif %}
+</div>
+</body>
+</html>
